@@ -1,59 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!--
-        Módulo: l10n_ar_invoice_report_law_27743_legend_left
-        Objetivo: Dejar UNA sola leyenda (Ley 27.743), alineada a la izquierda,
-                  sin fallar si no existe una versión anterior.
+  <!--
+      Módulo: l10n_ar_invoice_report_law_27743_legend_left
+      Objetivo: Reposicionar la LEYENDA EXISTENTE (Ley 27.743)
+                debajo de totales/QR y alineada a la izquierda,
+                sin crear una leyenda nueva.
+  -->
+  <template id="invoice_report_law_27743_legend_left"
+            name="Invoice Report - Law 27.743 legend left-aligned"
+            inherit_id="l10n_ar.report_invoice_document"
+            priority="1000">
+
+    <!-- 1) Insertar un salto de línea (row break) antes de la columna de la leyenda -->
+    <xpath expr="//div[@id='qrcode']/following-sibling::div[1]" position="before">
+      <!-- w-100 en un row de Bootstrap fuerza bajar a una nueva línea -->
+      <div class="w-100"></div>
+    </xpath>
+
+    <!-- 2) Re-clasificar ESA MISMA columna (la leyenda existente) a col-8 text-start -->
+    <xpath expr="//div[@id='qrcode']/following-sibling::div[1]" position="attributes">
+      <attribute name="class">col-8 text-start</attribute>
+      <!-- Opcional: evitar saltos raros de página -->
+      <attribute name="style">page-break-inside: avoid;</attribute>
+    </xpath>
+
+    <!-- Nota:
+         - No añadimos tablas nuevas ni CSS de ocultamiento.
+         - Esto reutiliza el bloque actual de la leyenda y lo corre a la izquierda, en una fila nueva.
     -->
-    <template id="invoice_report_law_27743_legend_left"
-              name="Invoice Report - Law 27.743 legend left-aligned"
-              inherit_id="l10n_ar.report_invoice_document"
-              priority="1000">
-
-        <!-- INSERCIÓN: fila nueva a ancho completo, después del padre de #qrcode -->
-        <xpath expr="//div[@id='qrcode']/.." position="after">
-            <div id="law_27743_legend" class="row mt4">
-                <div class="col-8 text-start">
-                    <!-- CSS seguro para ocultar posibles leyendas antiguas sin romper si no existen -->
-                    <style type="text/css">
-                        /* Si quedó un bloque viejo con este id, ocultarlo */
-                        #arca_legend { display: none !important; }
-
-                        /* Variante típica que se insertó "después de #qrcode" como una columna suelta */
-                        #qrcode + div.col-sm-7.col-md-6 { display: none !important; }
-
-                        /* Variante genérica: primera columna inmediatamente después de #qrcode con clases de bootstrap col-* */
-                        #qrcode + div[class*="col-"] { display: none !important; }
-                    </style>
-
-                    <!-- Ley 27.743 (nueva leyenda, única y alineada a la izquierda) -->
-                    <t t-set="__tax_totals" t-value="o._l10n_ar_get_invoice_totals_for_report()"/>
-                    <t t-if="__tax_totals.get('detail_ar_tax')">
-                        <table class="table table-sm table-borderless m-0" style="page-break-inside: avoid;">
-                            <thead>
-                                <tr>
-                                    <th class="border-black" style="border-bottom: 1px solid" colspan="2">
-                                        Régimen de Transparencia Fiscal para el Consumidor Final (Ley 27.743)
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <t t-foreach="__tax_totals['detail_ar_tax']" t-as="detail">
-                                    <tr>
-                                        <td class="text-start">
-                                            <strong t-esc="detail['name']"/>
-                                        </td>
-                                        <td class="text-end">
-                                            <span t-att-class="oe_subtotal_footer_separator"
-                                                  t-esc="detail['formatted_amount_tax']"/>
-                                        </td>
-                                    </tr>
-                                </t>
-                            </tbody>
-                        </table>
-                    </t>
-                </div>
-            </div>
-        </xpath>
-    </template>
+  </template>
 </odoo>
