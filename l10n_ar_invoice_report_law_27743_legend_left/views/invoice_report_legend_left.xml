@@ -2,18 +2,38 @@
 <odoo>
     <!--
         Módulo: l10n_ar_invoice_report_law_27743_legend_left
-        Objetivo: Mover/alinear a la izquierda la leyenda de transparencia (Ley 27.743)
-        Estrategia: Insertar una nueva fila ANCHO COMPLETO debajo del row que contiene #qrcode (totales/CAE/QR).
+        Objetivo: Dejar UNA sola leyenda (Ley 27.743), alineada a la izquierda,
+                  eliminando/ocultando cualquier versión anterior.
     -->
     <template id="invoice_report_law_27743_legend_left"
               name="Invoice Report - Law 27.743 legend left-aligned"
-              inherit_id="l10n_ar.report_invoice_document">
+              inherit_id="l10n_ar.report_invoice_document"
+              priority="1000">
 
-        <!-- Inserta una fila nueva inmediatamente DESPUÉS del padre de #qrcode -->
+        <!-- 1) LIMPIEZA: quitar leyendas anteriores (en footer, debajo del QR, etc.) -->
+        <!-- a) Si existe un bloque previo con id conocido -->
+        <xpath expr="//*[@id='arca_legend']" position="replace"/>
+
+        <!-- b) Cualquier TABLA cuya cabecera mencione la Ley 27.743 / Transparencia (ES/EN) -->
+        <xpath expr="//table[
+                        .//th[contains(translate(normalize-space(.), 'áéíóúÁÉÍÓÚ', 'aeiouAEIOU'), 'REGIMEN DE TRANSPARENCIA FISCAL')
+                        or .//th[contains(., 'Fiscal Transparency')
+                        or contains(., 'Ley 27.743')
+                        or contains(., 'Law 27.743')]
+                     ]" position="replace"/>
+
+        <!-- c) Cualquier PÁRRAFO/DIV/SPAN con esa leyenda en texto -->
+        <xpath expr="//*[self::p or self::div or self::span][
+                        contains(., 'Régimen de Transparencia Fiscal')
+                        or contains(., 'Fiscal Transparency')
+                        or contains(., 'Ley 27.743')
+                        or contains(., 'Law 27.743')
+                     ]" position="replace"/>
+
+        <!-- 2) INSERCIÓN: fila nueva, ancho completo, alineada a la izquierda, bajo la fila del QR/CAE -->
         <xpath expr="//div[@id='qrcode']/.." position="after">
             <div id="law_27743_legend" class="row mt4">
                 <div class="col-8 text-start">
-                    <!-- Calculamos totales locales para evitar depender de variables previas -->
                     <t t-set="__tax_totals" t-value="o._l10n_ar_get_invoice_totals_for_report()"/>
                     <t t-if="__tax_totals.get('detail_ar_tax')">
                         <table class="table table-sm table-borderless m-0" style="page-break-inside: avoid;">
@@ -42,8 +62,5 @@
                 </div>
             </div>
         </xpath>
-
-        <!-- OPCIONAL: si en alguna personalización previa se insertó esta tabla junto al QR,
-             podrías ocultarla con CSS específico. Aquí no lo hacemos para evitar afectar otros módulos. -->
     </template>
 </odoo>
