@@ -3,37 +3,30 @@
     <!--
         Módulo: l10n_ar_invoice_report_law_27743_legend_left
         Objetivo: Dejar UNA sola leyenda (Ley 27.743), alineada a la izquierda,
-                  eliminando/ocultando cualquier versión anterior.
+                  sin fallar si no existe una versión anterior.
     -->
     <template id="invoice_report_law_27743_legend_left"
               name="Invoice Report - Law 27.743 legend left-aligned"
               inherit_id="l10n_ar.report_invoice_document"
               priority="1000">
 
-        <!-- 1) LIMPIEZA: quitar leyendas anteriores (en footer, debajo del QR, etc.) -->
-        <!-- a) Si existe un bloque previo con id conocido -->
-        <xpath expr="//*[@id='arca_legend']" position="replace"/>
-
-        <!-- b) Cualquier TABLA cuya cabecera mencione la Ley 27.743 / Transparencia (ES/EN) -->
-        <xpath expr="//table[
-                        .//th[contains(translate(normalize-space(.), 'áéíóúÁÉÍÓÚ', 'aeiouAEIOU'), 'REGIMEN DE TRANSPARENCIA FISCAL')
-                        or .//th[contains(., 'Fiscal Transparency')
-                        or contains(., 'Ley 27.743')
-                        or contains(., 'Law 27.743')]
-                     ]" position="replace"/>
-
-        <!-- c) Cualquier PÁRRAFO/DIV/SPAN con esa leyenda en texto -->
-        <xpath expr="//*[self::p or self::div or self::span][
-                        contains(., 'Régimen de Transparencia Fiscal')
-                        or contains(., 'Fiscal Transparency')
-                        or contains(., 'Ley 27.743')
-                        or contains(., 'Law 27.743')
-                     ]" position="replace"/>
-
-        <!-- 2) INSERCIÓN: fila nueva, ancho completo, alineada a la izquierda, bajo la fila del QR/CAE -->
+        <!-- INSERCIÓN: fila nueva a ancho completo, después del padre de #qrcode -->
         <xpath expr="//div[@id='qrcode']/.." position="after">
             <div id="law_27743_legend" class="row mt4">
                 <div class="col-8 text-start">
+                    <!-- CSS seguro para ocultar posibles leyendas antiguas sin romper si no existen -->
+                    <style type="text/css">
+                        /* Si quedó un bloque viejo con este id, ocultarlo */
+                        #arca_legend { display: none !important; }
+
+                        /* Variante típica que se insertó "después de #qrcode" como una columna suelta */
+                        #qrcode + div.col-sm-7.col-md-6 { display: none !important; }
+
+                        /* Variante genérica: primera columna inmediatamente después de #qrcode con clases de bootstrap col-* */
+                        #qrcode + div[class*="col-"] { display: none !important; }
+                    </style>
+
+                    <!-- Ley 27.743 (nueva leyenda, única y alineada a la izquierda) -->
                     <t t-set="__tax_totals" t-value="o._l10n_ar_get_invoice_totals_for_report()"/>
                     <t t-if="__tax_totals.get('detail_ar_tax')">
                         <table class="table table-sm table-borderless m-0" style="page-break-inside: avoid;">
